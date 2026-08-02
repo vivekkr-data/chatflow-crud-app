@@ -1,0 +1,1 @@
+<%- include('partials/head', { title: 'Error' }) %><main class="error-page"><span class="error-code"><%= status %></span><h1><%= status === 404 ? 'This chat wandered off.' : 'A small hiccup.' %></h1><p><%= message %></p><a class="button" href="/chats">Return to conversations</a></main><%- include('partials/end') %>

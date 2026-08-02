@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'Messages' }) %>
+<main class="app-shell">
+  <aside class="sidebar">
+    <header class="side-header"><div class="brand"><span class="brand-mark">C</span><span>ChatFlow</span></div><a class="icon-button primary" href="/chats/new" aria-label="New message">＋</a></header>
+    <form class="search" action="/chats" method="get"><span>⌕</span><input name="q" value="<%= q %>" placeholder="Search conversations" aria-label="Search conversations"><% if(q){ %><a href="/chats" aria-label="Clear search">×</a><% } %></form>
+    <div class="list-label"><span><%= q ? 'SEARCH RESULTS' : 'RECENT CHATS' %></span><span><%= chats.length %></span></div>
+    <nav class="chat-list" aria-label="Conversations">
+      <% if(!chats.length){ %><div class="empty-list"><span>⌕</span><strong>No conversations found</strong><p>Try another name or message.</p></div><% } %>
+      <% chats.forEach(chat => { const other = chat.from === 'You' ? chat.to : chat.from; %>
+        <a class="chat-row <%= activeChat && String(activeChat._id) === String(chat._id) ? 'active' : '' %>" href="/chats/<%= chat._id %>">
+          <span class="avatar avatar-<%= other.charCodeAt(0)%5 %>"><%= other.split(' ').map(x=>x[0]).slice(0,2).join('') %></span>
+          <span class="chat-summary"><span class="row-top"><strong><%= other %></strong><time><%= chat.createdAt.toLocaleDateString('en', {month:'short',day:'numeric'}) %></time></span><span class="preview"><%= chat.from === 'You' ? '✓✓ ' : '' %><%= chat.message %></span></span>
+        </a>
+      <% }) %>
+    </nav>
+    <footer class="side-footer"><span class="status-dot"></span><span>MongoDB connected</span><span class="version">v1.0</span></footer>
+  </aside>
+  <section class="conversation">
+    <% if(activeChat){ const other = activeChat.from === 'You' ? activeChat.to : activeChat.from; %>
+      <header class="conversation-head"><div class="person"><span class="avatar avatar-<%= other.charCodeAt(0)%5 %>"><%= other.split(' ').map(x=>x[0]).slice(0,2).join('') %></span><span><strong><%= other %></strong><small><span class="online-dot"></span> Active now</small></span></div><div class="head-actions"><a href="/chats/<%= activeChat._id %>/edit" class="text-button">Edit</a><form action="/chats/<%= activeChat._id %>?_method=DELETE" method="post" data-confirm="Delete this message permanently?"><button class="text-button danger">Delete</button></form></div></header>
+      <div class="message-area"><div class="date-chip">TODAY</div><article class="message-card <%= activeChat.from === 'You' ? 'mine' : '' %>"><p><%= activeChat.message %></p><footer><time><%= activeChat.createdAt.toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}) %></time><span class="ticks">✓✓</span></footer></article><p class="edited-note"><%= activeChat.updatedAt > activeChat.createdAt ? 'Edited · ' : '' %>Stored securely in MongoDB</p></div>
+      <div class="composer"><a href="/chats/new" class="attach" aria-label="Create another message">＋</a><div class="composer-fake">Start a new message…</div><a href="/chats/new" class="send" aria-label="New message">➤</a></div>
+    <% } else { %><div class="welcome"><span class="welcome-mark">C</span><h1>Your conversations, simplified.</h1><p>Create, search, edit and manage messages with a focused interface backed by MongoDB.</p><a class="button" href="/chats/new">Start a conversation</a><div class="feature-row"><span>RESTful CRUD</span><span>Mongoose validation</span><span>Responsive UI</span></div></div><% } %>
+  </section>
+</main>
+<%- include('../partials/end') %>
